@@ -131,6 +131,18 @@ var _ = Describe("HaveKeyWithValue", func() {
 				Expect(universalMapIter2).ShouldNot(HaveKeyWithValue("bar", "abc"))
 				Expect(universalMapIter2).ShouldNot(HaveKeyWithValue(555, "abc"))
 			})
+
+			It("reports the expected key and value when the key is a slice", func() {
+				seq := func(yield func([]byte, int) bool) {
+					yield([]byte("row"), 3)
+				}
+				failures := InterceptGomegaFailures(func() {
+					Expect(seq).To(HaveKeyWithValue([]byte("row"), 4))
+				})
+				Expect(failures).To(HaveLen(1))
+				Expect(failures[0]).To(ContainSubstring("row"))
+				Expect(failures[0]).To(ContainSubstring("<int>: 4"))
+			})
 		})
 
 		When("passed a correctly typed nil", func() {

@@ -73,6 +73,11 @@ func (matcher *HaveKeyWithValueMatcher) Match(actual any) (success bool, err err
 }
 
 func (matcher *HaveKeyWithValueMatcher) FailureMessage(actual any) (message string) {
+	// An iter.Seq2 can yield keys that cannot be used in a map.
+	if matcher.Key != nil && !reflect.ValueOf(matcher.Key).Comparable() {
+		return format.Message(actual, "to have key", matcher.Key) + "\nwith value\n" + format.Object(matcher.Value, 1)
+	}
+
 	str := "to have {key: value}"
 	if _, ok := matcher.Key.(omegaMatcher); ok {
 		str += " matching"
